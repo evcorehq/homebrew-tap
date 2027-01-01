@@ -1,0 +1,53 @@
+name: Test the formulae
+description: Installs ocpp-server from this checkout, starts it and connects a station
+
+runs:
+  using: composite
+  steps:
+    - name: Make Homebrew use this checkout
+      shell: bash
+      run: |
+        command -v brew || echo /home/linuxbrew/.linuxbrew/bin >>"${GITHUB_PATH}"
+        PATH="${PATH}:/home/linuxbrew/.linuxbrew/bin"
+        tap="$(brew --repository)/Library/Taps/evcorehq/homebrew-tap"
+        mkdir -p "$(dirname "${tap}")"
+        ln -s "${GITHUB_WORKSPACE}" "${tap}"
+        brew trust --tap evcorehq/tap
+
+    - name: Check the style
+      shell: bash
+      run: |
+        brew style --formula evcorehq/tap/ocpp evcorehq/tap/ocpp-server
+        brew audit --strict evcorehq/tap/ocpp evcorehq/tap/ocpp-server
+
+    - name: Install
+      shell: bash
+      run: |
+        brew install evcorehq/tap/ocpp-server
+        brew test evcorehq/tap/ocpp evcorehq/tap/ocpp-server
+
+    # The services of Homebrew on Linux need a login session, which a runner does
+    # not have. So the same programs run without them there.
+    - name: Start the engine
+      shell: bash
+      run: |
+        if [[ "${RUNNER_OS}" == macOS ]]; then
+          brew services start postgresql@18
+          brew services start evcorehq/tap/ocpp-server
+        else
+          prefix="$(brew --prefix)"
+          mkdir -p "${prefix}/var/log"
+          "${prefix}/opt/postgresql@18/bin/pg_ctl" start --wait \
+            --pgdata "${prefix}/var/postgresql@18" --log "${prefix}/var/log/postgres.log"
+          nohup "${prefix}/opt/ocpp-server/libexec/ocpp-server" \
+            >"${prefix}/var/log/ocpp.log" 2>&1 &
+        fi
+
+    - name: Connect a station
+      shell: bash
+      run: scripts/check-engine.sh
+
+    - name: Show the log
+      if: failure()
+      shell: bash
+      run: tail -n 100 "$(brew --prefix)/var/log/ocpp.log"

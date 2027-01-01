@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: "cron"
+      cronjob: "0 0 1 */2 *"
+    assignees:
+      - "aasanchez"

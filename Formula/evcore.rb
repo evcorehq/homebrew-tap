@@ -3,8 +3,8 @@ class Evcore < Formula
   homepage "https://evcore.co/"
   # In development: a commit of main that passed its tests, before the release.
   url "https://github.com/evcorehq/evcore.git",
-      revision: "fc6af153c8190b234d2a069dacf5153e962d9d0d"
-  version "0.4.0-pre.1798818294"
+      revision: "c3203518fe4d3f2242ac044a33adb9d6d5177d6e"
+  version "0.4.0-pre.1798823046"
   license "MIT"
 
   depends_on "go" => :build

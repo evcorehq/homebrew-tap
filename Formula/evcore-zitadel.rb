@@ -3,8 +3,8 @@ class EvcoreZitadel < Formula
   homepage "https://github.com/evcorehq/evcore-zitadel"
   # In development: a commit of main that passed its tests, before the release.
   url "https://github.com/evcorehq/evcore-zitadel.git",
-      revision: "e714fb3ec68021b9edb4370b4789198ffb9d4dd0"
-  version "4.23.2-1-pre.1798818502"
+      revision: "e33442053556af9f3cabc50a7bff5b1e970a35ed"
+  version "4.23.2-1-pre.1798823043"
   # Zitadel has the first licence, and the files around it the other.
   license all_of: ["AGPL-3.0-only", "MIT"]
 

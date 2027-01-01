@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   look:
-    name: Look for a new release
+    name: Look for new versions
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -39,13 +39,13 @@ jobs:
           name: formulae
           path: Formula
 
-  # Only a new release needs a macOS runner.
+  # Only a new version needs a macOS runner.
   publish:
-    name: Test and publish it
+    name: Test and publish them
     needs: look
     if: ${{ needs.look.outputs.changed == 'true' }}
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: write # push the new formulae
     steps:
@@ -57,12 +57,12 @@ jobs:
           name: formulae
           path: Formula
 
-      - name: Install, start and use the engine
+      - name: Install, start and use the formulae
         uses: ./.github/actions/test
 
       - name: Publish the formulae
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit --message 'chore: update ocpp to the latest release' Formula
+          git commit --message 'chore: update the formulae' Formula
           git push

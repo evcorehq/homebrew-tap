@@ -90,7 +90,7 @@ class Ocpp < Formula
   def caveats
     <<~EOS
       The engine needs a database and a queue. To run both on this computer:
-        brew install evcorehq/tap/ocpp-server
+        brew install ocpp-server
 
       For servers on other hosts, set OCPP_DATABASE_URL and OCPP_QUEUE_URL in
         #{etc}/ocpp/ocpp.env

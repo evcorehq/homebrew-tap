@@ -7,8 +7,12 @@ For `apt` and `dnf`, use [packages](https://github.com/evcorehq/packages).
 | `ocpp` | The [OCPP engine](https://github.com/evcorehq/ocpp): core, gateway, settings and a service. The database and the queue are on other hosts |
 | `ocpp-server` | `ocpp` with PostgreSQL and Valkey on the same computer, ready for stations |
 
+Homebrew asks you to trust a tap that is not its own before it installs from it:
+
 ```sh
-brew install evcorehq/tap/ocpp-server
+brew tap evcorehq/tap
+brew trust evcorehq/tap
+brew install ocpp-server
 brew services start postgresql@18
 brew services start ocpp-server
 ```

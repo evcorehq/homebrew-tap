@@ -65,24 +65,26 @@ from_files() {
 
 # from_tag <repository> <formula> is for a formula that builds a release.
 from_tag() {
-  local latest
+  local latest commit
   latest="$(gh api "repos/$1/releases/latest" --jq .tag_name)"
   [[ "${latest}" != "$(field "$2" tag)" ]] || return 0
+  commit="$(gh api "repos/$1/commits/${latest}" --jq .sha)"
   set_field "$2" tag "${latest}"
-  set_field "$2" revision "$(gh api "repos/$1/commits/${latest}" --jq .sha)"
+  set_field "$2" revision "${commit}"
   echo "$2: ${latest}"
 }
 
 # from_main <repository> <workflow> <formula> is for a formula that builds main,
 # because its project has no usable release yet. It takes the latest commit that
-# passed the workflow, and leaves it in the folder "${work}/<formula>". It fails
-# when there is no newer one.
+# passed the workflow, and leaves it in the folder "${work}/<formula>". There is
+# no folder when there is no newer commit. It is not for an if: Bash then goes on
+# after an error.
 from_main() {
   local commit
   commit="$(gh api --method GET "repos/$1/actions/workflows/$2/runs" \
     -f branch=main -f event=push -f status=success -F per_page=1 \
     --jq '.workflow_runs[].head_sha')"
-  [[ -n "${commit}" && "${commit}" != "$(field "$3" revision)" ]] || return 1
+  [[ -n "${commit}" && "${commit}" != "$(field "$3" revision)" ]] || return 0
   git clone --quiet --filter=blob:none --no-checkout "https://github.com/$1" "${work}/$3"
   git -C "${work}/$3" checkout --quiet "${commit}"
   set_field "$3" revision "${commit}"
@@ -95,7 +97,8 @@ from_tag evcorehq/virtual-evse virtual-evse
 
 # The word "pre" and the time put the version before the release, and after the
 # earlier commits.
-if from_main evcorehq/evcore packages.yml evcore; then
+from_main evcorehq/evcore packages.yml evcore
+if [[ -d "${work}/evcore" ]]; then
   cd "${work}/evcore"
   released="$(git describe --tags --abbrev=0 --match 'v*')"
   time="$(git log -1 --format=%ct)"
@@ -104,7 +107,8 @@ if from_main evcorehq/evcore packages.yml evcore; then
   set_field evcore version "${major}.$((minor + 1)).0-pre.${time}"
 fi
 
-if from_main evcorehq/evcore-zitadel ci.yml evcore-zitadel; then
+from_main evcorehq/evcore-zitadel ci.yml evcore-zitadel
+if [[ -d "${work}/evcore-zitadel" ]]; then
   # shellcheck source=/dev/null
   source "${work}/evcore-zitadel/versions.env"
   time="$(git -C "${work}/evcore-zitadel" log -1 --format=%ct)"

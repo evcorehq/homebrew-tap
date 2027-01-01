@@ -52,12 +52,17 @@ macOS yet, so Homebrew builds it from the branch `main`, which takes some minute
 brew install evcore evcore-zitadel
 brew services start postgresql@18
 brew services start evcore
+```
+
+The first start takes about a minute. Then read the password of `admin`:
+
+```sh
 cat "$(brew --prefix)/etc/evcore/first-password"
 ```
 
-Open <http://localhost:8081> after about a minute, and sign in as `admin` with that
-password. Stations connect to `ws://<this computer>:9000/<station id>`. It uses the
-ports of `ocpp-server`, so run only one of them.
+Open <http://localhost:8081>, and sign in as `admin` with that password. Stations
+connect to `ws://<this computer>:9000/<station id>`. It uses the ports of
+`ocpp-server`, so run only one of them.
 
 | To | Do |
 | --- | --- |

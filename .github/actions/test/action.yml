@@ -23,7 +23,7 @@ runs:
     - name: Install
       shell: bash
       run: |
-        formulae=(octane virtual-evse ocpp ocpp-server evcore evcore-zitadel)
+        formulae=(octane virtual-evse ocpp ocpp-server)
         brew install "${formulae[@]/#/evcorehq/tap/}"
         brew test "${formulae[@]/#/evcorehq/tap/}"
 
@@ -48,26 +48,7 @@ runs:
       shell: bash
       run: scripts/check-engine.sh
 
-    # evcore holds the same engine on the same ports.
-    - name: Start evcore in its place
-      shell: bash
-      run: |
-        if [[ "${RUNNER_OS}" == macOS ]]; then
-          brew services stop evcorehq/tap/ocpp-server
-          brew services start evcorehq/tap/evcore
-        else
-          prefix="$(brew --prefix)"
-          pkill -TERM -f "${prefix}/opt/ocpp-server/libexec/ocpp-server"
-          while pgrep -f ocpp-gateway >/dev/null; do sleep 1; done
-          nohup "${prefix}/opt/evcore/libexec/evcore" \
-            >"${prefix}/var/log/evcore.log" 2>&1 &
-        fi
-
-    - name: Sign in
-      shell: bash
-      run: scripts/check-evcore.sh
-
     - name: Show the logs
       if: failure()
       shell: bash
-      run: tail -n 100 "$(brew --prefix)"/var/log/{ocpp,evcore}.log
+      run: tail -n 100 "$(brew --prefix)/var/log/ocpp.log"

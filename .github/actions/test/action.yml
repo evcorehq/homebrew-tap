@@ -17,7 +17,7 @@ runs:
     - name: Check the style
       shell: bash
       run: |
-        brew style --formula evcorehq/tap
+        brew style "$(brew --repository evcorehq/tap)/Formula"
         brew audit --strict --tap evcorehq/tap
 
     - name: Install

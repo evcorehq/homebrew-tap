@@ -58,9 +58,12 @@ class Ocpp < Formula
       # Runs the core and the gateway, and ends when one of them ends.
       set -eu
 
-      set -a
-      . "#{etc}/ocpp/ocpp.env"
-      set +a
+      # ocpp-server reads the settings itself, and completes the empty ones.
+      if [ -z "${OCPP_SETTINGS_READ:-}" ]; then
+        set -a
+        . "#{etc}/ocpp/ocpp.env"
+        set +a
+      fi
 
       if [ -z "${OCPP_API_TOKEN:-}" ]; then
         token="#{etc}/ocpp/token"

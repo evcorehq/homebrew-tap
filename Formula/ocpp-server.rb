@@ -28,7 +28,10 @@ class OcppServer < Formula
       # Starts the queue, creates the database, and runs the engine.
       set -eu
 
+      set -a
       . "#{etc}/ocpp/ocpp.env"
+      OCPP_SETTINGS_READ=1
+      set +a
 
       trap 'kill ${engine:-} ${queue:-} 2>/dev/null || true; wait' EXIT
       trap 'exit 0' INT TERM

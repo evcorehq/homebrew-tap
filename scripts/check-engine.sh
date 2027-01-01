@@ -4,7 +4,8 @@
 set -euo pipefail
 
 for _ in $(seq 60); do
-  curl --silent --output /dev/null localhost:8080/ && break
+  curl --silent --output /dev/null localhost:8080/ \
+    && curl --silent --output /dev/null localhost:9000/ && break
   sleep 1
 done
 token="$(cat "$(brew --prefix)/etc/ocpp/token")"

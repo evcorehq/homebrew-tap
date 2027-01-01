@@ -31,7 +31,13 @@ for formula in ocpp.rb ocpp-server.rb; do
   awk -v old="${current#v}" -v new="${latest#v}" '
     NR == FNR { sums[$2] = $1; next }
     /^ *url / {
-      while (i = index($0, old)) $0 = substr($0, 1, i - 1) new substr($0, i + length(old))
+      # The new version can contain the old one: 0.11.10 and 0.11.1.
+      line = ""; rest = $0
+      while (i = index(rest, old)) {
+        line = line substr(rest, 1, i - 1) new
+        rest = substr(rest, i + length(old))
+      }
+      $0 = line rest
       file = $0; sub(/.*\//, "", file); sub(/".*/, "", file)
       if (!(file in sums)) { print "no checksum for " file >"/dev/stderr"; exit 1 }
     }
